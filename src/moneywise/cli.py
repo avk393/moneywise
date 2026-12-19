@@ -5,6 +5,7 @@ from datetime import UTC, datetime
 from moneywise import pipeline
 from moneywise.config import ConfigError, Settings, load_settings
 from moneywise.db import Database, DatabaseError
+from moneywise.email_text import show_email
 from moneywise.notifiers import NotifyError, TelegramNotifier
 from moneywise.sources.json_file import InputError, JsonFileSource
 
@@ -37,6 +38,13 @@ def record(settings: Settings, args: argparse.Namespace) -> None:
     print(f"Saved {saved} new emails and sent the Telegram update.")
 
 
+def print_email(settings: Settings, args: argparse.Namespace) -> None:
+    try:
+        print(show_email(args.file))
+    except (OSError, ValueError) as error:
+        raise InputError(f"Can't read the email: {error}") from None
+
+
 def _telegram(settings: Settings) -> TelegramNotifier:
     return TelegramNotifier(settings.telegram_bot_token, settings.telegram_chat_id)
 
@@ -57,6 +65,9 @@ def _build_parser() -> argparse.ArgumentParser:
     ).add_argument("message_ids", nargs="*", metavar="ID")
     add(
         "record", record, "save charges from a JSON file and send the Telegram update"
+    ).add_argument("file")
+    add(
+        "show-email", print_email, "print the visible text of a saved Gmail message"
     ).add_argument("file")
     return parser
 

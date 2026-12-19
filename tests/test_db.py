@@ -127,3 +127,14 @@ def test_recent_errors(database):
     now = datetime.now(UTC)
     assert database.recent_errors(now - timedelta(hours=1)) == ["no amount"]
     assert database.recent_errors(now + timedelta(hours=1)) == []
+
+
+def test_unknown_merchant_counts_but_is_not_a_top_merchant(database, make_txn):
+    txns = {"a": ("Unknown merchant", 9000), "b": ("Cafe", 500)}
+    for source_id, (merchant, cents) in txns.items():
+        database.save_email(
+            item(make_txn, source_id, merchant=merchant, amount_cents=cents, txn_datetime=NOW)
+        )
+    start, end = NOW - timedelta(days=1), NOW + timedelta(days=1)
+    assert database.spent_cents(start, end) == 9500
+    assert database.top_merchants(start, end) == [("Cafe", 500)]

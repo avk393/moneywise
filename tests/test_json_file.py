@@ -76,3 +76,25 @@ def test_bad_values_name_the_entry(fetch, change):
 def test_bad_files(fetch, content):
     with pytest.raises(InputError):
         fetch(content)
+
+
+def test_statement_total_is_never_a_charge(fetch):
+    [item] = fetch([ENTRY | {"subject": "Your Citi statement is ready"}])
+    assert item.source_id == "18c1"
+    assert item.transaction is None and item.error is None
+
+
+def test_charge_needs_its_subject_for_the_statement_check(fetch):
+    with pytest.raises(InputError, match="subject"):
+        fetch([{key: value for key, value in ENTRY.items() if key != "subject"}])
+
+
+def test_broadway_charge_without_a_merchant_still_counts(fetch):
+    [item] = fetch([ENTRY | {"bank": "Broadway", "merchant": None}])
+    assert item.transaction.merchant == "Unknown merchant"
+    assert item.transaction.amount_cents == 104218
+
+
+def test_citi_charge_without_a_merchant_is_rejected(fetch):
+    with pytest.raises(InputError, match="merchant"):
+        fetch([ENTRY | {"bank": "Citi", "merchant": None}])

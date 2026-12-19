@@ -5,6 +5,10 @@ from datetime import datetime
 from enum import StrEnum
 
 
+# Broadway's alerts don't name the merchant.
+UNKNOWN_MERCHANT = "Unknown merchant"
+
+
 class Kind(StrEnum):
     PURCHASE = "purchase"
     REFUND = "refund"

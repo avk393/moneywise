@@ -10,7 +10,7 @@ from urllib.parse import urlsplit
 
 import requests
 
-from moneywise.models import Kind, Transaction
+from moneywise.models import UNKNOWN_MERCHANT, Kind, Transaction
 from moneywise.sources.base import SourceItem
 
 
@@ -161,13 +161,14 @@ class Database:
             """
             SELECT merchant, sum(amount_cents) AS total
             FROM transactions
-            WHERE kind = 'purchase'
+            WHERE kind = 'purchase' AND merchant <> $4
               AND txn_datetime >= $1::timestamptz AND txn_datetime < $2::timestamptz
             GROUP BY merchant ORDER BY total DESC, merchant LIMIT $3::int
             """,
             start,
             end,
             limit,
+            UNKNOWN_MERCHANT,
         )
         return [(row["merchant"], int(row["total"])) for row in rows]
 

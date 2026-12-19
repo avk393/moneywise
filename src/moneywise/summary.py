@@ -1,13 +1,14 @@
 """The daily update message."""
 
 import calendar
+from collections import Counter
 from dataclasses import dataclass
 from datetime import date
 
 from moneywise.models import Kind, Transaction
 
 MAX_CHARGES = 30  # keeps the message under Telegram's 4096 characters
-MAX_ERRORS = 5
+MAX_REASONS = 5
 
 
 @dataclass(frozen=True)
@@ -42,7 +43,12 @@ def build_summary(
 
     if errors:
         lines += ["", f"Emails I couldn't read: {len(errors)}"]
-        lines += [f"- {_short(error, 120)}" for error in errors[:MAX_ERRORS]]
+        reasons = Counter(errors).most_common()
+        lines += [
+            f"- {count} × {_short(reason, 120)}" for reason, count in reasons[:MAX_REASONS]
+        ]
+        if len(reasons) > MAX_REASONS:
+            lines.append(f"and {len(reasons) - MAX_REASONS} more reasons")
     return "\n".join(lines)
 
 
