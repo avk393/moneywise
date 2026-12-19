@@ -1,0 +1,26 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "moneywise"
+version = "0.1.0"
+description = "Personal card spending tracker with Telegram alerts"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "python-dotenv>=1.0",
+    "requests>=2.32",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[project.scripts]
+moneywise = "moneywise.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/moneywise"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
